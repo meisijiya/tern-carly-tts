@@ -36,6 +36,24 @@ local function scanDir(path: any): any
 	return out
 end
 
+local function consumeOpenSignal(state: any, cx: any)
+	local ok, v = pcall(tern.kv.get, shared.OPEN_VOICES_KEY)
+	if not ok or v == nil or v == false or v == "" then
+		return
+	end
+	local ts = tonumber(v) or 0
+	if state.lastOpenSignal ~= nil and ts <= state.lastOpenSignal then
+		return
+	end
+	state.lastOpenSignal = ts
+	state.showAllVoices = true
+	state.message = nil
+	pcall(tern.kv.set, shared.OPEN_VOICES_KEY, false)
+	if state.alive and cx then
+		cx:render()
+	end
+end
+
 local function probeOnce(state: any, cx: any)
 	if state.probing then
 		return
@@ -44,6 +62,9 @@ local function probeOnce(state: any, cx: any)
 	local ok, err = pcall(function()
 		tern.fetch(shared.URL .. "/health", { timeout_ms = 800 }, function(res: any, _freshCx: any)
 			state.probing = false
+			if not state.alive then
+				return
+			end
 			local hok, info = shared.parseHealth(res)
 			state.healthOk = hok
 			state.healthInfo = info
@@ -73,7 +94,9 @@ local function probeOnce(state: any, cx: any)
 		state.healthInfo = nil
 		state.healthSummary = "服务未运行"
 		log("health fetch failed: " .. tostring(err))
-		cx:render()
+		if state.alive then
+			cx:render()
+		end
 	end
 end
 
@@ -83,6 +106,9 @@ local function spawnPreview(state: any, cx: any, voice: string)
 	cx:render()
 	local ok, err = pcall(function()
 		tern.process.run(argv, { stdin = shared.previewSentence(voice), timeout_ms = 180000 }, function(res: any)
+			if not state.alive then
+				return
+			end
 			if res.status ~= 0 then
 				state.message = "试听失败：" .. tostring(res.stderr):sub(1, 120)
 				log("preview exit=" .. tostring(res.status) .. " " .. tostring(res.stderr):sub(1, 200))
@@ -113,6 +139,9 @@ local function doPreview(state: any, cx: any, voice: string)
 	cx:render()
 	local ok = pcall(function()
 		tern.process.run(shared.ctlArgv("start"), { timeout_ms = 150000 }, function(res: any)
+			if not state.alive then
+				return
+			end
 			state.busy = nil
 			if res.status == 0 then
 				spawnPreview(state, cx, voice)
@@ -140,6 +169,9 @@ local function doStop(state: any, cx: any)
 	cx:render()
 	pcall(function()
 		tern.process.run(shared.ctlArgv("stop"), { timeout_ms = 40000 }, function(res: any)
+			if not state.alive then
+				return
+			end
 			state.busy = nil
 			state.message = if res.status == 0 then "服务已停止" else "停止失败：" .. tostring(res.stderr):sub(1, 120)
 			probeOnce(state, cx)
@@ -158,6 +190,9 @@ local function doStart(state: any, cx: any)
 	cx:render()
 	pcall(function()
 		tern.process.run(shared.ctlArgv("start"), { timeout_ms = 150000 }, function(res: any)
+			if not state.alive then
+				return
+			end
 			state.busy = nil
 			state.message = if res.status == 0 then "服务已启动" else "启动失败：" .. tostring(res.stderr):sub(1, 120)
 			probeOnce(state, cx)
@@ -245,7 +280,7 @@ local function viewAllVoices(state: any): any
 	local allVoices = shared.availableVoices()
 	local rows: { any } = {}
 	table.insert(rows, ui.node("row", { key = "all-head", gap = "sm", wrap = true, align = "center" }, {
-		ui.button("← 返回主面板", {
+		ui.button("返回主面板", {
 			key = "back-main",
 			size = "sm",
 			icon = "arrow-left",
@@ -581,12 +616,15 @@ tern.block.define("panel", {
 			scanDir = nil,
 			showAllVoices = false,
 			confirm = nil,
+			lastOpenSignal = 0,
 		}
+		consumeOpenSignal(state, cx)
 		probeOnce(state, cx)
 		local function tick()
 			if not state.alive then
 				return
 			end
+			consumeOpenSignal(state, cx)
 			probeOnce(state, cx)
 			tern.timer(TICK_MS, tick)
 		end

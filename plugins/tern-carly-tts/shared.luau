@@ -57,6 +57,7 @@ M.SPEED_KEY = "carly_tts_speed"
 
 M.VOICE_LIST_KEY = "carly_tts_voice_list"
 M.VOICE_TAGS_KEY = "carly_tts_voice_tags"
+M.OPEN_VOICES_KEY = "carly_tts_open_voices"
 M.SPEED_MIN = 0.5
 M.SPEED_MAX = 2.0
 M.SPEED_STEP = 0.05

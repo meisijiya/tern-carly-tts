@@ -554,8 +554,12 @@ tern.on("widget_action", function(ev: any, cx: any): boolean?
 	end
 	if act == "all" then
 		pcall(function()
+			tern.kv.set(shared.OPEN_VOICES_KEY, tern.now())
+		end)
+		pcall(function()
 			cx:action("plugin.carly-tts.panel")
 		end)
+		pcall(tern.chrome.refresh)
 		return true
 	end
 	if act == "change" and tostring(ev.row or "") == "speed" then
