@@ -1,0 +1,15 @@
+schema = 1
+id = "carly-tts"
+name = "Carly 本地语音"
+version = "0.4.2"
+description = "本地 TTS 服务控制面板、音色切换试听与 Carly 口播摘要（模型信息由服务 /health 上报）。"
+icon = "mic"
+
+host = "host.luau"
+window = "window.luau"
+
+[[blocks]]
+id = "panel"
+title = "Carly 语音"
+icon = "mic"
+palette = false
