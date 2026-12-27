@@ -6,7 +6,7 @@ $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 
-$venv = Join-Path $root ".venv-qwen"
+$venv = Join-Path $root ".venv"
 if (-not (Test-Path $venv)) {
     & $Python -m venv $venv
 }

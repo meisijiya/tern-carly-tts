@@ -13,7 +13,15 @@ import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))          # voice-lab/server
 ROOT = os.path.dirname(HERE)                               # voice-lab
-PYTHON = os.path.join(ROOT, ".venv-qwen", "Scripts", "python.exe")
+def _pick_python():
+    for name in (".venv", ".venv-qwen"):
+        candidate = os.path.join(ROOT, name, "Scripts", "python.exe")
+        if os.path.exists(candidate):
+            return candidate
+    return sys.executable
+
+
+PYTHON = _pick_python()
 SERVER = os.path.join(HERE, "tts_server.py")
 RUN_DIR = os.path.join(ROOT, "run")
 LOG_DIR = os.path.join(ROOT, "logs")

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """把 Kokoro-82M v1.1-zh 下载到 <repo>/models/Kokoro-82M-v1.1-zh。
 
-用法：.venv-qwen\\Scripts\\python.exe scripts\\download_model.py
+用法：.venv\\Scripts\\python.exe scripts\\download_model.py
 """
 import os
 import sys

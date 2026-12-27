@@ -35,7 +35,7 @@ Tern 的 **Carly 本地语音** 插件 + 本地常驻 TTS 服务（默认模型 
 | --- | --- |
 | 系统 | Windows 10/11 x64（`say.py` 用 `winsound` 播放，`tts_ctl.py` 用 Windows 进程/端口管理） |
 | GPU | NVIDIA CUDA 显卡；实测 RTX 4060 Laptop 8GB，占用 ~0.6 GB |
-| Python | 3.13.9，虚拟环境目录名固定为 `.venv-qwen` |
+| Python | 3.13.9，虚拟环境目录 `.venv`（脚本自动兼容旧目录名 `.venv-qwen`） |
 | PyTorch | 2.12.1+cu130（CUDA 13.0），torchaudio 2.11.0+cu130 |
 | 关键依赖 | `kokoro==0.9.4`、`misaki[zh]==0.9.4`、`numpy`、`huggingface_hub` |
 | Tern | 1.0.4+（需要 `tern.carly.context`、`tern.carly.export`、plugin widget 等 API） |
@@ -51,20 +51,20 @@ Tern 的 **Carly 本地语音** 插件 + 本地常驻 TTS 服务（默认模型 
 git clone https://github.com/meisijiya/tern-carly-tts.git D:\26code\voice-lab
 cd D:\26code\voice-lab
 
-# 2) 创建虚拟环境并安装依赖（必须叫 .venv-qwen）
-python -m venv .venv-qwen
-.\.venv-qwen\Scripts\python.exe -m pip install --upgrade pip
-.\.venv-qwen\Scripts\python.exe -m pip install -r requirements.txt
+# 2) 创建虚拟环境并安装依赖（使用 .venv）
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 
 # 3) 下载模型权重到 models\Kokoro-82M-v1.1-zh（约 380 MB）
-.\.venv-qwen\Scripts\python.exe scripts\download_model.py
+.\.venv\Scripts\python.exe scripts\download_model.py
 
 # 4) 安装 Tern 插件（创建 .path 链接，无需复制代码）
 tern plugin link D:\26code\voice-lab\plugins\tern-carly-tts
 
 # 5) 启动服务（约 11–12 秒就绪）并自检
 server\start_tts.bat
-.\.venv-qwen\Scripts\python.exe server\verify_tts.py
+.\.venv\Scripts\python.exe server\verify_tts.py
 ```
 
 也可以直接运行 `scripts\setup.ps1` 自动完成第 2、3 步（需先装好 Python 与 CUDA 版 PyTorch 对应的 pip 源）。
@@ -97,10 +97,10 @@ out\             测试 WAV 输出
 ```powershell
 server\start_tts.bat                 # 后台启动（约 11–12 秒，已在运行则直接提示）
 server\stop_tts.bat                  # 停止服务并等待端口关闭
-.\.venv-qwen\Scripts\python.exe server\tts_ctl.py status
-.\.venv-qwen\Scripts\python.exe server\verify_tts.py
-.\.venv-qwen\Scripts\python.exe server\say.py "你好，我是本地语音助手。"
-.\.venv-qwen\Scripts\python.exe server\say.py --voice zm_010 --speed 1.2 "换个男声，稍微快一点。"
+.\.venv\Scripts\python.exe server\tts_ctl.py status
+.\.venv\Scripts\python.exe server\verify_tts.py
+.\.venv\Scripts\python.exe server\say.py "你好，我是本地语音助手。"
+.\.venv\Scripts\python.exe server\say.py --voice zm_010 --speed 1.2 "换个男声，稍微快一点。"
 ```
 
 > Tern 插件面板里点击「开启语音」也会自动拉起服务；关闭语音会停止服务并写入 kv。
@@ -126,7 +126,7 @@ server\stop_tts.bat                  # 停止服务并等待端口关闭
   "gpu_mem_gb": 0.576, "gpu_reserved_gb": 0.7, "gpu_total_gb": 8.0,
   "load_s": 2.8, "warmup_s": 1.8, "uptime_s": 120.5,
   "pid": 20560, "port": 8765,
-  "python": "D:\\...\\.venv-qwen\\Scripts\\python.exe", "python_version": "3.13.9",
+  "python": "D:\\...\\.venv\\Scripts\\python.exe", "python_version": "3.13.9",
   "torch": "2.12.1+cu130", "cuda": "13.0"
 }
 ```
@@ -202,4 +202,4 @@ server\stop_tts.bat                  # 停止服务并等待端口关闭
 
 ## 8. 换模型适配
 
-插件只读接口，不写死模型：新后端只需提供相同的 `GET /health`、`POST /speak`、`POST /speak/stream` 字段，并继续使用 `.venv-qwen` 和 `server/` 的启动脚本约定；面板/组件会自动显示新模型信息与音色。
+插件只读接口，不写死模型：新后端只需提供相同的 `GET /health`、`POST /speak`、`POST /speak/stream` 字段，并继续使用 `.venv`（或旧 `.venv-qwen`）和 `server/` 的启动脚本约定；面板/组件会自动显示新模型信息与音色。

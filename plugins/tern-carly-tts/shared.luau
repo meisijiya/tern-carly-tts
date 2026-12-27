@@ -23,7 +23,22 @@ end
 
 local pluginDir = normPath(tern.plugin.dir)
 M.ROOT = normPath(pluginDir .. "/../..")
-M.PYTHON = M.ROOT .. "/.venv-qwen/Scripts/python.exe"
+-- 优先标准 .venv；兼容旧的 .venv-qwen；Windows 下取 Scripts/python.exe
+local function pickPython(): string
+	local candidates = {
+		M.ROOT .. "/.venv/Scripts/python.exe",
+		M.ROOT .. "/.venv-qwen/Scripts/python.exe",
+	}
+	for _, p in ipairs(candidates) do
+		local ok, exists = pcall(tern.fs.exists, p)
+		if ok and exists then
+			return p
+		end
+	end
+	return candidates[1]
+end
+
+M.PYTHON = pickPython()
 M.SAY = M.ROOT .. "/server/say.py"
 M.SERVER = M.ROOT .. "/server/tts_server.py"
 M.CTL = M.ROOT .. "/server/tts_ctl.py"
