@@ -553,12 +553,31 @@ tern.on("widget_action", function(ev: any, cx: any): boolean?
 		return true
 	end
 	if act == "all" then
+		-- 已有面板：直接聚焦并通知它切到全部音色页；没有面板：写信号后由新面板 init 消费
+		local existing: any = nil
 		pcall(function()
-			tern.kv.set(shared.OPEN_VOICES_KEY, tern.now())
+			for _, p in ipairs(cx.session:panes()) do
+				if tostring(p.block or "") == "carly-tts.panel" then
+					existing = p.pane
+					break
+				end
+			end
 		end)
-		pcall(function()
-			cx:action("plugin.carly-tts.panel")
-		end)
+		if existing then
+			pcall(function()
+				cx.layout:focus(existing)
+			end)
+			pcall(function()
+				cx.session:event(existing, { ev = "action", act = "open_voices" })
+			end)
+		else
+			pcall(function()
+				tern.kv.set(shared.OPEN_VOICES_KEY, tern.now())
+			end)
+			pcall(function()
+				cx:action("plugin.carly-tts.panel")
+			end)
+		end
 		pcall(tern.chrome.refresh)
 		return true
 	end

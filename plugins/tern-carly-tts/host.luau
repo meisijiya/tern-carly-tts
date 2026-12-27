@@ -279,6 +279,7 @@ end
 local function viewAllVoices(state: any): any
 	local allVoices = shared.availableVoices()
 	local rows: { any } = {}
+	local countText = if #allVoices == 0 then "暂无音色缓存" else "共 " .. tostring(#allVoices) .. " 个音色"
 	table.insert(rows, ui.node("row", { key = "all-head", gap = "sm", wrap = true, align = "center" }, {
 		ui.button("返回主面板", {
 			key = "back-main",
@@ -290,14 +291,18 @@ local function viewAllVoices(state: any): any
 		ui.text({
 			ui.span("当前默认：", "muted"),
 			ui.span(shared.voiceDisplay(state.voice), "strong"),
-			ui.span("  共 " .. tostring(#allVoices) .. " 个音色", "muted"),
+			ui.span("  " .. countText, "muted"),
 		}),
 	}))
 	if state.message and state.message ~= "" then
 		table.insert(rows, ui.text(ui.span(state.message, "accent")))
 	end
-	for _, id in ipairs(allVoices) do
-		table.insert(rows, buildVoiceRow(state, id, "allv"))
+	if #allVoices == 0 then
+		table.insert(rows, ui.text(ui.span("服务未运行，暂无音色缓存；请先开启语音或启动本地 TTS 服务后再试。", "warning")))
+	else
+		for _, id in ipairs(allVoices) do
+			table.insert(rows, buildVoiceRow(state, id, "allv"))
+		end
 	end
 	local card = ui.card({
 		ui.span("全部音色", "strong"),
